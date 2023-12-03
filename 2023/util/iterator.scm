@@ -31,6 +31,14 @@
 	       (cons l iterate-impl))
 
 
+(define-public (collect iter)
+	       (let ((source (generate iter)))
+		 (if (null? (value source))
+		   '()
+		   (cons (value source)
+			 (collect (next source))))))
+
+
 (define-public (repeat e)
 	       (cons e (lambda (a) (cons a a))))
 
@@ -57,6 +65,32 @@
 (define-public (iter-scan fun state iter)
 	       (cons (cons state (cons iter fun))
 		     iter-scan-impl))
+
+
+(define-public (iter-window size iter)
+	       (let ((window (make-list size '())))
+		 (iter-scan (lambda (acc elem)
+			      (append (cdr acc) (list elem)))
+			    '((() ())(() ())(() ()))
+			    iter)))
+
+
+(define (iter-filter-impl a)
+  (let ((source (generate (car a)))
+	(pred (cdr a)))
+    (if (null? (value source))
+      (cons '() (car a))
+      (if (pred (value source))
+	(cons (value source)
+	      (cons (next source)
+		    pred))
+	(iter-filter-impl (cons (next source)
+				pred))))))
+
+(define-public (iter-filter pred iter)
+	       (cons (cons iter pred)
+		     iter-filter-impl))
+
 
 (define (iter-count-inf-impl a)
   (let* ((num (car a))
