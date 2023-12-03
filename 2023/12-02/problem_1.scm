@@ -1,4 +1,4 @@
-(add-to-load-path (dirname (current-filename)))
+(add-to-load-path (dirname (dirname (current-filename))))
 (use-modules (ice-9 textual-ports) (ice-9 pretty-print) (util iterator))
 (define (parse-set s)
   (map (lambda (k)
